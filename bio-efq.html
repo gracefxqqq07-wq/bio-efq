@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Glycolysis EFQ – Interactive Learning</title>
+
+  <!-- Mobile friendly -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      color: #1b5e20;
+      text-align: center;
+      margin-top: 25px;
+      font-size: 26px;
+    }
+
+    #cardContainer {
+      margin-top: 20px;
+      width: 92%;
+      max-width: 720px;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      margin-bottom: 25px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.5s ease;
+      border-left: 6px solid #2e7d32;
+    }
+
+    .card.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .keyword {
+      font-weight: bold;
+      color: #2e7d32;
+    }
+
+    p {
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 8px;
+      border: 1.5px solid #c8e6c9;
+      font-size: 16px;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #2e7d32;
+      box-shadow: 0 0 4px rgba(46,125,50,0.4);
+    }
+
+    button {
+      padding: 12px 16px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      background-color: #2e7d32;
+      color: white;
+      transition: background-color 0.3s, transform 0.1s;
+    }
+
+    button:hover {
+      background-color: #1b5e20;
+      transform: scale(1.02);
+    }
+
+    .hidden { display: none; }
+
+    .correct {
+      color: #1b5e20;
+      font-weight: bold;
+    }
+
+    .incorrect {
+      color: #c62828;
+      font-weight: bold;
+    }
+
+    /* Mobile optimisation */
+    @media (max-width: 600px) {
+      h1 { font-size: 22px; margin-top: 15px; }
+      h2 { font-size: 18px; }
+      .card { padding: 20px; }
+      p { font-size: 15px; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Glycolysis EFQ – Interactive Learning</h1>
+  <div id="cardContainer"></div>
+
+  <script>
+    const efqCards = [
+      {
+        title: "Card 1: Glycolysis requires oxygen?",
+        error: "❌ Error: Glycolysis requires oxygen because it is part of aerobic respiration.",
+        correctExplanation: "✅ Correct: Glycolysis is <span class='keyword'>anaerobic</span>, occurs in the <span class='keyword'>cytoplasm</span>, and can occur with or without <span class='keyword'>oxygen</span>.",
+        checkQuestion: "❓ Check Question: Why can glycolysis continue when oxygen is absent?",
+        checkAnswer: "Answer: Glycolysis is <span class='keyword'>anaerobic</span> and occurs in the <span class='keyword'>cytoplasm</span>, so it does not require <span class='keyword'>oxygen</span>.",
+        keywords: ["anaerobic","cytoplasm","oxygen"],
+        checkKeywords: ["anaerobic","cytoplasm","oxygen"]
+      },
+      {
+        title: "Card 2: ATP production?",
+        error: "❌ Error: One molecule of glucose only produces 2 ATP energy through glycolysis.",
+        correctExplanation: "✅ Correct: 4 ATP are produced, 2 ATP are used. Net gain = <span class='keyword'>2 ATP</span> per glucose.",
+        checkQuestion: "❓ Check Question: How many net ATPs are produced by two molecules of glucose via glycolysis?",
+        checkAnswer: "Answer: <span class='keyword'>4 net ATP</span>",
+        keywords: ["2 atp","net"],
+        checkKeywords: ["4","4 net atp"]
+      },
+      {
+        title: "Card 3: DHAP and G3P?",
+        error: "❌ Error: Energy investment phase produce 1 dihydroxyacetone phosphate and 2 glyceraldehyde 3-phosphate.",
+        correctExplanation: "✅ Correct: Energy investment phase forms 1 <span class='keyword'>dihydroxyacetone phosphate</span> and 1 <span class='keyword'>glyceraldehyde 3-phosphate</span>. DHAP is converted to G3P.",
+checkQuestion: "❓ Check Question: Why must DHAP be converted into G3P before glycolysis can continue?",
+        checkAnswer: "Answer: Only <span class='keyword'>glyceraldehyde 3-phosphate</span> can enter the <span class='keyword'>payoff phase</span>.",
+        keywords: ["glyceraldehyde 3-phosphate","payyoff phase"],
+        checkKeywords: ["glyceraldehyde 3-phosphate","payoff"]
+      },
+      {
+        title: "Card 4: NADH production?",
+        error: "❌ Error: One molecule of glucose produces one NADH through glycolysis.",
+        correctExplanation: "✅ Correct: <span class='keyword'>2 NADH</span> are produced during glycolysis.",
+        checkQuestion: "❓ Check Question: Which step produces NADH?",
+        checkAnswer: "Answer: During oxidation of <span class='keyword'>glyceraldehyde-3-phosphate</span> to <span class='keyword'>1,3-bisphosphoglycerate</span>.",
+        keywords: ["nadh","2"],
+        checkKeywords: ["glyceraldehyde","1,3"]
+      }
+    ];
+
+    let currentCard = 0;
+    let correctErrorCount = 0;
+    let correctCheckCount = 0;
+
+    function showCard(index) {
+      const card = efqCards[index];
+      document.getElementById("cardContainer").innerHTML = `
+        <div class="card show">
+          <h2>${card.title}</h2>
+          <p>${card.error}</p>
+
+          <input type="text" id="userAnswer" placeholder="Type your answer here">
+          <button onclick="checkAnswer()">Submit Answer</button>
+
+          <p id="result" class="hidden"></p>
+          <p id="correct" class="hidden"></p>
+
+          <p id="checkQ" class="hidden">${card.checkQuestion}</p>
+          <input type="text" id="checkUserAnswer" class="hidden" placeholder="Type your answer here">
+          <button id="checkSubmit" class="hidden" onclick="checkCheckAnswer()">Submit Check Question</button>
+
+          <p id="checkResult" class="hidden"></p>
+          <p id="checkAns" class="hidden"></p>
+
+          <button id="nextBtn" class="hidden" onclick="nextCard()">Next Card</button>
+        </div>
+      `;
+    }
+
+    function checkAnswer() {
+      const ans = document.getElementById("userAnswer").value.toLowerCase();
+      const ok = efqCards[currentCard].keywords.some(k => ans.includes(k));
+      if (ok) correctErrorCount++;
+
+      document.getElementById("result").textContent = ok ? "✅ Correct!" : "❌ Incorrect!";
+      document.getElementById("result").className = ok ? "correct" : "incorrect";
+      document.getElementById("result").classList.remove("hidden");
+
+      document.getElementById("correct").innerHTML = efqCards[currentCard].correctExplanation;
+      document.getElementById("correct").classList.remove("hidden");
+
+      document.getElementById("checkQ").classList.remove("hidden");
+      document.getElementById("checkUserAnswer").classList.remove("hidden");
+      document.getElementById("checkSubmit").classList.remove("hidden");
+    }
+
+    function checkCheckAnswer() {
+      const ans = document.getElementById("checkUserAnswer").value.toLowerCase();
+      const ok = efqCards[currentCard].checkKeywords.some(k => ans.includes(k));
+      if (ok) correctCheckCount++;
+
+      document.getElementById("checkResult").textContent = ok ? "✅ Correct!" : "❌ Incorrect!";
+      document.getElementById("checkResult").className = ok ? "correct" : "incorrect";
+      document.getElementById("checkResult").classList.remove("hidden");
+
+      document.getElementById("checkAns").innerHTML = efqCards[currentCard].checkAnswer;
+      document.getElementById("checkAns").classList.remove("hidden");
+      document.getElementById("nextBtn").classList.remove("hidden");
+    }
+
+    function nextCard() {
+      currentCard++;
+      if (currentCard < efqCards.length) showCard(currentCard);
+      else {
+        const total = efqCards.length * 2;
+        const score = correctErrorCount + correctCheckCount;
+        const percent = Math.round(score / total * 100);
+
+        document.getElementById("cardContainer").innerHTML = `
+          <h2>🎉 EFQ Completed</h2>
+          <p>Error correction: ${correctErrorCount}/${efqCards.length}</p>
+          <p>Check questions: ${correctCheckCount}/${efqCards.length}</p>
+<p><strong>Total: ${score}/${total} (${percent}%)</strong></p>
+        `;
+      }
+    }
+
+    showCard(0);
+  </script>
+</body>
+</html>
